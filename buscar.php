@@ -88,13 +88,13 @@ if (isset($_GET['nombre'], $_GET['apellido'], $_GET['ciudad'], $_GET['categoria'
 <body>
 
 <div class="card">
-    <h1>🔍 Buscar Participante</h1>
+    <h1>Buscar participante</h1>
 
     <?php if ($mensaje !== null): ?>
         <?php if ($encontrado): ?>
-            <div class="alert alert-success">✅ <?= htmlspecialchars($mensaje) ?></div>
+            <div class="alert alert-success"><?= htmlspecialchars($mensaje) ?></div>
         <?php elseif ($mensaje === "Participante no encontrado"): ?>
-            <div class="alert alert-danger">❌ <?= htmlspecialchars($mensaje) ?></div>
+            <div class="alert alert-danger"><?= htmlspecialchars($mensaje) ?></div>
         <?php else: ?>
             <div class="alert alert-warning">⚠️ <?= htmlspecialchars($mensaje) ?></div>
         <?php endif; ?>

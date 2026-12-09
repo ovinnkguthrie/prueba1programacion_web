@@ -1,8 +1,8 @@
 <?php
 header("Content-Type: application/json; charset=UTF-8");
 
-$fileParticipantes = '../participantes.json';
-$filePremios = '../premios.json';
+$fileParticipantes = dirname(__DIR__) . DIRECTORY_SEPARATOR . 'participantes.json';
+$filePremios = dirname(__DIR__) . DIRECTORY_SEPARATOR . 'premios.json';
 
 // Cargar datos
 $participantes = file_exists($fileParticipantes) ? json_decode(file_get_contents($fileParticipantes), true) ?? [] : [];

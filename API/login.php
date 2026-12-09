@@ -14,7 +14,8 @@ $usuario = trim($input['usuario'] ?? $_POST['usuario'] ?? '');
 $clave = trim($input['clave'] ?? $_POST['clave'] ?? '');
 
 if ($usuario === 'admin' && $clave === '1234') {
-    $_SESSION['usuario'] = $usuario;
+    session_regenerate_id(true);
+    $_SESSION['api_usuario'] = $usuario;
     echo json_encode([
         "status" => "success",
         "message" => "Inicio de sesión exitoso"

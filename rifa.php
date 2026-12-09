@@ -1,5 +1,8 @@
 <?php
 session_start();
+header('Cache-Control: no-cache, no-store, must-revalidate');
+header('Pragma: no-cache');
+header('Expires: 0');
 
 // Proteger el acceso únicamente a usuarios autenticados
 if (!isset($_SESSION['usuario'])) {
@@ -63,17 +66,17 @@ $total = $cantidad * $precioUnidad;
 <body>
 
 <div class="card">
-    <h1>🎟️ Reserva de Números</h1>
+    <h1>Reserva de números</h1>
     <p style="color: #64748b; font-size: 0.9rem;">Gestione la cantidad de números de rifa a reservar.</p>
 
     <!-- Formulario con método POST -->
     <form method="POST" action="rifa.php">
         <div class="btn-group">
             <button type="submit" name="accion" value="quitar" class="btn btn-remove" <?= ($cantidad <= 0) ? 'disabled' : '' ?>>
-                ➖ Quitar
+                Quitar
             </button>
             <button type="submit" name="accion" value="agregar" class="btn btn-add">
-                ➕ Agregar
+                Agregar
             </button>
         </div>
     </form>

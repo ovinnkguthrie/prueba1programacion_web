@@ -1,5 +1,8 @@
 <?php
 session_start();
+header('Cache-Control: no-cache, no-store, must-revalidate');
+header('Pragma: no-cache');
+header('Expires: 0');
 
 // 1. Protección de la página mediante verificación de sesión activa
 if (!isset($_SESSION['usuario'])) {
@@ -49,7 +52,7 @@ if (file_exists($directorio) && is_dir($directorio)) {
 <body>
 
 <div class="card">
-    <h1>📁 Comprobantes Almacenados</h1>
+    <h1>Comprobantes almacenados</h1>
 
     <?php if (empty($archivos)): ?>
         <div class="empty-msg">No se encontraron archivos en la carpeta de comprobantes.</div>
@@ -70,7 +73,7 @@ if (file_exists($directorio) && is_dir($directorio)) {
                         <td><?= $archivo['tamano'] ?> KB</td>
                         <td><?= $archivo['fecha'] ?></td>
                         <td>
-                            <a href="comprobantes/<?= rawurlencode($archivo['nombre']) ?>" target="_blank" class="btn-view">📎 Ver</a>
+                            <a href="comprobantes/<?= rawurlencode($archivo['nombre']) ?>" target="_blank" class="btn-view">Ver</a>
                         </td>
                     </tr>
                 <?php endforeach; ?>

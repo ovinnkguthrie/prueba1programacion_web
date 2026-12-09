@@ -17,54 +17,64 @@ if (!isset($_SESSION['usuario'])) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Panel de Control - Sistema de Rifa</title>
+    <link rel="stylesheet" href="assets/bootstrap/bootstrap.min.css">
     <style>
+        * { box-sizing: border-box; }
         body { font-family: Arial, sans-serif; background: #f4f6f9; margin: 0; padding: 20px; }
-        .header { display: flex; justify-content: space-between; align-items: center; background: #fff; padding: 15px 25px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); margin-bottom: 20px; }
-        .container { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-        .card { background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
-        h2 { margin-top: 0; border-bottom: 2px solid #eee; padding-bottom: 10px; }
+        .dashboard-card { height: 100%; }
+        .dashboard-card h2 { margin-top: 0; border-bottom: 2px solid #eee; padding-bottom: 10px; }
         form { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
-        input, button { padding: 10px; border-radius: 4px; border: 1px solid #ccc; font-size: 14px; }
-        label { font-size: 12px; color: #555; margin-bottom: -5px; }
-        button { background: #28a745; color: white; border: none; cursor: pointer; font-weight: bold; }
-        button:hover { background: #218838; }
-        .btn-danger { background: #dc3545; text-decoration: none; color: white; padding: 8px 15px; border-radius: 4px; font-size: 14px; }
-        .btn-draw { background: #a855f7; text-decoration: none; color: white; padding: 8px 15px; border-radius: 4px; font-size: 14px; margin-right: 10px; font-weight: bold; }
-        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
-        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
-        th { background-color: #f8f9fa; }
+        .btn-danger { display: inline-block; background: #dc3545; text-decoration: none; color: white; padding: 8px 15px; border-radius: 4px; font-size: 14px; }
+        .table-responsive { margin-top: 10px; }
         .img-link { color: #2563eb; text-decoration: none; font-weight: bold; }
+        @media (max-width: 700px) {
+            body { padding: 12px; }
+        }
     </style>
 </head>
 <body>
 
-<div class="header">
-    <h1>Bienvenido, <?= htmlspecialchars($_SESSION['usuario']) ?> 👋</h1>
-    <div>
-        <a href="rifa.php" class="btn-draw">🎲 Ir al Sorteo</a>
-        <a href="salir.php" class="btn-danger">Cerrar Sesión</a>
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark rounded-2 mb-4 px-3">
+    <a class="navbar-brand" href="panel.php">Sistema de Rifa</a>
+    <div class="navbar-nav me-auto flex-row flex-wrap gap-2">
+        <a class="nav-link" href="rifa.php">Reserva</a>
+        <a class="nav-link" href="buscar.php">Buscar</a>
+        <a class="nav-link" href="subir_comprobante.php">Subir comprobante</a>
+        <a class="nav-link" href="archivos.php">Archivos</a>
     </div>
-</div>
+    <div class="d-flex align-items-center gap-3">
+        <span class="navbar-text"><?= htmlspecialchars($_SESSION['usuario'], ENT_QUOTES, 'UTF-8') ?></span>
+        <a class="btn btn-outline-light btn-sm" href="salir.php">Salir</a>
+    </div>
+</nav>
 
-<div class="container">
+<div class="container-fluid px-0">
+  <div class="row g-4">
     <!-- SECCIÓN DE PARTICIPANTES -->
-    <div class="card">
-        <h2>👥 Participantes</h2>
+    <div class="col-12 col-lg-6">
+      <section class="card dashboard-card">
+       <div class="card-body">
+        <h2 class="h3">Participantes</h2>
         <form id="formParticipante">
-            <input type="text" id="nombrePart" placeholder="Nombre completo" required>
-            <input type="text" id="dniPart" placeholder="DNI / Cédula" required>
+            <input class="form-control" type="text" id="nombrePart" placeholder="Nombre" required>
+            <input class="form-control" type="text" id="apellidoPart" placeholder="Apellido" required>
+            <input class="form-control" type="number" id="numeroRifaPart" placeholder="Número de rifa" min="1" required>
+            <input class="form-control" type="text" id="dniPart" placeholder="DNI / Cédula" required>
             
-            <label for="comprobantePart">Comprobante de Pago (Opcional):</label>
-            <input type="file" id="comprobantePart" accept="image/*,.pdf">
+            <label class="form-label mb-0" for="comprobantePart">Comprobante de Pago (Opcional):</label>
+            <input class="form-control" type="file" id="comprobantePart" accept="image/*,.pdf">
             
-            <button type="submit">Registrar Participante</button>
+            <button class="btn btn-success" type="submit">Registrar Participante</button>
         </form>
 
-        <table>
+        <div class="table-responsive">
+        <table class="table table-bordered table-striped align-middle mb-0">
             <thead>
                 <tr>
                     <th>ID</th>
                     <th>Nombre</th>
+                    <th>Apellido</th>
+                    <th>N.º Rifa</th>
                     <th>DNI</th>
                     <th>Comprobante</th>
                 </tr>
@@ -73,34 +83,55 @@ if (!isset($_SESSION['usuario'])) {
                 <!-- Carga dinámica -->
             </tbody>
         </table>
+        </div>
+       </div>
+      </section>
     </div>
 
     <!-- SECCIÓN DE PREMIOS -->
-    <div class="card">
-        <h2>🎁 Premios</h2>
+    <div class="col-12 col-lg-6">
+      <section class="card dashboard-card">
+       <div class="card-body">
+        <h2 class="h3">Premios</h2>
         <form id="formPremio">
-            <input type="text" id="nombrePremio" placeholder="Nombre del premio" required>
-            <input type="text" id="descPremio" placeholder="Descripción corta">
-            <button type="submit">Registrar Premio</button>
+            <input class="form-control" type="text" id="nombrePremio" placeholder="Nombre del premio" required>
+            <input class="form-control" type="text" id="descPremio" placeholder="Descripción corta">
+            <button class="btn btn-success" type="submit">Registrar Premio</button>
         </form>
 
-        <table>
+        <div class="table-responsive">
+        <table class="table table-bordered table-striped align-middle mb-0">
             <thead>
                 <tr>
                     <th>ID</th>
                     <th>Premio</th>
                     <th>Descripción</th>
+                    <th>Estado</th>
                 </tr>
             </thead>
             <tbody id="tablaPremios">
                 <!-- Carga dinámica -->
             </tbody>
         </table>
+        </div>
+       </div>
+      </section>
     </div>
+  </div>
 </div>
 
 <script>
 const URL_API = 'http://localhost/pruebaphp1/api';
+
+function escaparHTML(valor) {
+    return String(valor ?? '').replace(/[&<>"']/g, caracter => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#039;'
+    })[caracter]);
+}
 
 // Cargar Participantes desde la API
 async function cargarParticipantes() {
@@ -112,14 +143,16 @@ async function cargarParticipantes() {
         
         datos.forEach(p => {
             const linkComprobante = p.comprobante 
-                ? `<a href="comprobantes/${p.comprobante}" target="_blank" class="img-link">📎 Ver File</a>` 
+                ? `<a href="comprobantes/${encodeURIComponent(p.comprobante)}" target="_blank" rel="noopener" class="img-link">Ver archivo</a>`
                 : '<span style="color:#aaa;">Sin archivo</span>';
 
             tbody.innerHTML += `
                 <tr>
-                    <td>${p.id}</td>
-                    <td>${p.nombre}</td>
-                    <td>${p.dni}</td>
+                    <td>${escaparHTML(p.id)}</td>
+                    <td>${escaparHTML(p.nombre)}</td>
+                    <td>${escaparHTML(p.apellido || '-')}</td>
+                    <td>${escaparHTML(p.numero_rifa ?? '-')}</td>
+                    <td>${escaparHTML(p.dni || '-')}</td>
                     <td>${linkComprobante}</td>
                 </tr>`;
         });
@@ -139,9 +172,10 @@ async function cargarPremios() {
         datos.forEach(p => {
             tbody.innerHTML += `
                 <tr>
-                    <td>${p.id}</td>
-                    <td>${p.nombre_premio}</td>
-                    <td>${p.descripcion || '-'}</td>
+                    <td>${escaparHTML(p.id)}</td>
+                    <td>${escaparHTML(p.nombre_premio)}</td>
+                    <td>${escaparHTML(p.descripcion || '-')}</td>
+                    <td>${escaparHTML(p.estado || '-')}</td>
                 </tr>`;
         });
     } catch (e) {
@@ -153,6 +187,8 @@ async function cargarPremios() {
 document.getElementById('formParticipante').addEventListener('submit', async (e) => {
     e.preventDefault();
     const nombre = document.getElementById('nombrePart').value;
+    const apellido = document.getElementById('apellidoPart').value;
+    const numero_rifa = document.getElementById('numeroRifaPart').value;
     const dni = document.getElementById('dniPart').value;
     const fileInput = document.getElementById('comprobantePart');
 
@@ -165,6 +201,7 @@ document.getElementById('formParticipante').addEventListener('submit', async (e)
         try {
             const uploadRes = await fetch('subir_comprobante.php', {
                 method: 'POST',
+                headers: { 'Accept': 'application/json' },
                 body: formData
             });
             const uploadData = await uploadRes.json();
@@ -181,11 +218,17 @@ document.getElementById('formParticipante').addEventListener('submit', async (e)
         }
     }
 
-    await fetch(`${URL_API}/participantes.php`, {
+    const registroRes = await fetch(`${URL_API}/participantes.php`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ nombre, dni, comprobante: nombreComprobante })
+        body: JSON.stringify({ nombre, apellido, numero_rifa: Number(numero_rifa), dni, comprobante: nombreComprobante })
     });
+
+    const registroData = await registroRes.json();
+    if (!registroRes.ok) {
+        alert(registroData.message || 'No fue posible registrar al participante.');
+        return;
+    }
 
     document.getElementById('formParticipante').reset();
     cargarParticipantes();
@@ -197,11 +240,17 @@ document.getElementById('formPremio').addEventListener('submit', async (e) => {
     const nombre_premio = document.getElementById('nombrePremio').value;
     const descripcion = document.getElementById('descPremio').value;
 
-    await fetch(`${URL_API}/premios.php`, {
+    const registroRes = await fetch(`${URL_API}/premios.php`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ nombre_premio, descripcion })
     });
+
+    const registroData = await registroRes.json();
+    if (!registroRes.ok) {
+        alert(registroData.message || 'No fue posible registrar el premio.');
+        return;
+    }
 
     document.getElementById('formPremio').reset();
     cargarPremios();

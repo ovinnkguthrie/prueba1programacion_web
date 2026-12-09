@@ -1,5 +1,8 @@
 <?php
 session_start();
+header('Cache-Control: no-cache, no-store, must-revalidate');
+header('Pragma: no-cache');
+header('Expires: 0');
 
 // 1. Protección de acceso: solo disponible con sesión iniciada
 if (!isset($_SESSION['usuario'])) {
@@ -9,6 +12,7 @@ if (!isset($_SESSION['usuario'])) {
 
 $mensaje = '';
 $tipoMensaje = ''; // 'exito' o 'error'
+$nombreArchivoSubido = null;
 
 // 2. Procesamiento del archivo tras el envío del formulario
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -33,6 +37,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             // Mover archivo del directorio temporal a /comprobantes/
             if (move_uploaded_file($_FILES['comprobante']['tmp_name'], $rutaDestino)) {
+                $nombreArchivoSubido = $nombreUnico;
                 $mensaje = "El archivo se cargó correctamente: <strong>$nombreUnico</strong>";
                 $tipoMensaje = 'exito';
             } else {
@@ -47,6 +52,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $mensaje = "Ocurrió un error al recibir el archivo o no se seleccionó ninguno.";
         $tipoMensaje = 'error';
     }
+}
+
+if (str_contains($_SERVER['HTTP_ACCEPT'] ?? '', 'application/json')) {
+    header('Content-Type: application/json; charset=UTF-8');
+    if ($tipoMensaje !== 'exito') {
+        http_response_code(400);
+        echo json_encode(['error' => strip_tags($mensaje)], JSON_UNESCAPED_UNICODE);
+    } else {
+        echo json_encode(['comprobante' => $nombreArchivoSubido], JSON_UNESCAPED_UNICODE);
+    }
+    exit;
 }
 ?>
 <!DOCTYPE html>
@@ -75,7 +91,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <body>
 
 <div class="card">
-    <h1>📤 Subir Comprobante</h1>
+    <h1>Subir comprobante</h1>
 
     <?php if (!empty($mensaje)): ?>
         <div class="alert alert-<?= $tipoMensaje ?>">
